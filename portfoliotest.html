@@ -334,7 +334,7 @@
   <script>
     const spreadsheetId = "1ok8Y84BpGPPjKwpSdrGOrouVpa28uAEt3vrD2CsUS3U";
     const apiKey = "AIzaSyBtbRpFkhhR9UevTjmb2CJ1SR65Yam4tf4";
-    const range = "Dice!A1:K0000";
+    const range = "Dice!A1:K1000";
 
     const COL_DATE = 0;
     const COL_TITLE = 1;
@@ -383,7 +383,6 @@
       const value = raw.trim();
       if (!value) return "";
 
-      // Match drive.google.com/file/d/{ID}/view or open?id={ID}
       const fileMatch = value.match(/drive\.google\.com\/file\/d\/([^/?#]+)/i);
       if (fileMatch) {
         return `https://lh3.googleusercontent.com/d/${fileMatch[1]}=w1000`;
@@ -397,7 +396,6 @@
         return `https://lh3.googleusercontent.com/d/${ucMatch[1]}=w1000`;
       }
 
-      // Already a direct image URL or other URL
       return value;
     }
 
@@ -406,7 +404,12 @@
       const url = `https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/${range}?key=${apiKey}`;
       const response = await fetch(url);
       if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
+        let detail = "";
+        try {
+          const errJson = await response.json();
+          detail = errJson.error && errJson.error.message ? ` — ${errJson.error.message}` : "";
+        } catch (e) {}
+        throw new Error(`HTTP error! status: ${response.status}${detail}`);
       }
       const data = await response.json();
       if (data.error) {
@@ -437,7 +440,6 @@
       const pair = document.createElement("div");
       pair.className = "image-pair";
 
-      // Show up to the first 2 images side by side
       const displayImages = entry.images.slice(0, 2);
 
       if (displayImages.length === 1) {
@@ -499,7 +501,6 @@
       const gallery = document.getElementById("gallery");
       const loadingMore = document.getElementById("loadingMore");
 
-      const end = Math.min(renderedCount + batchSize, allEntries.length);
       if (renderedCount >= allEntries.length) {
         hasMore = false;
         isLoading = false;
@@ -507,9 +508,9 @@
         return;
       }
 
+      const end = Math.min(renderedCount + batchSize, allEntries.length);
       loadingMore.style.display = "block";
 
-      // Slight delay so the loading indicator is visible and scroll feels natural
       setTimeout(() => {
         const fragment = document.createDocumentFragment();
         for (let i = renderedCount; i < end; i++) {
@@ -522,11 +523,8 @@
 
         if (renderedCount >= allEntries.length) {
           hasMore = false;
-          loadingMore.style.display = "none";
-        } else {
-          loadingMore.style.display = "none";
         }
-
+        loadingMore.style.display = "none";
         isLoading = false;
       }, 150);
     }
@@ -559,7 +557,6 @@
           return;
         }
 
-        // Update title with entry count
         const title = document.querySelector('h1');
         title.innerHTML = `<small style="font-size:0.6em; opacity:0.8;">(${entries.length} entries)</small>`;
         
@@ -571,10 +568,7 @@
         renderedCount = 0;
         hasMore = true;
 
-        // Render first batch
         renderBatch();
-
-        // Set up infinite scroll
         setupInfiniteScroll();
         
       } catch (err) {
@@ -589,7 +583,6 @@
       }
     }
 
-    // Initialize
     window.addEventListener('DOMContentLoaded', () => {
       loadImages();
     });
