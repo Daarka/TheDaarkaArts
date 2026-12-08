@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title></title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #1a2a6c, #2a3a7c, #3a4a8c);
+      min-height: 100vh;
+      padding: 20px;
+    }
+    
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+    
+    header {
+      text-align: center;
+      margin-bottom: 40px;
+      padding: 20px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 15px;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    h1 {
+      color: white;
+      font-size: 2.8rem;
+      margin-bottom: 10px;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+      letter-spacing: 1px;
+      font-weight: 600;
+    }
+    
+    .subtitle {
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 1.1rem;
+      max-width: 600px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+    
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 25px;
+    }
+    
+    .image-card {
+      background: rgba(236, 218, 218, 0);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0);
+      transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+      position: relative;
+    }
+    
+    .image-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+    }
+
+    /* container for the paired images */
+    .image-pair {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+      height: 250px;
+    }
+
+    .image-pair.single {
+      justify-content: center;
+    }
+
+    .image-pair img {
+      flex: 1 1 0;
+      min-width: 0;
+      height: 100%;
+      object-fit: contain;
+      transition: transform 0.4s ease;
+      background: #f8f9fa00;
+      cursor: pointer;
+    }
+
+    .image-pair.single img {
+      flex: 0 1 auto;
+      max-width: 100%;
+    }
+
+    .image-card:hover .image-pair img {
+      transform: scale(1.05);
+    }
+    
+    .card-content {
+      padding: 20px;
+    }
+    
+    .image-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #e7e5e5;
+      margin-bottom: 8px;
+      line-height: 1.4;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    
+    .image-subtitle {
+      color: #cfcdcd;
+      font-size: 0.85rem;
+      opacity: 0.8;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .image-subtitle a {
+      color: #8ab4f8;
+      text-decoration: none;
+      font-weight: 600;
+      background: rgba(255,255,255,0.08);
+      padding: 2px 8px;
+      border-radius: 4px;
+      transition: background 0.2s ease;
+    }
+
+    .image-subtitle a:hover {
+      background: rgba(255,255,255,0.2);
+      text-decoration: underline;
+    }
+    
+    .loading {
+      text-align: center;
+      color: white;
+      font-size: 1.2rem;
+      margin: 50px 0;
+    }
+    
+    .loading::after {
+      content: '';
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 3px solid rgba(255,255,255,0.3);
+      border-radius: 50%;
+      border-top-color: white;
+      animation: spin 1s ease-in-out infinite;
+      margin-left: 10px;
+    }
+    
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    
+    .error-message {
+      background: rgba(255,255,255,0.95);
+      color: #e74c3c;
+      padding: 20px;
+      border-radius: 15px;
+      text-align: center;
+      margin: 20px auto;
+      max-width: 600px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+    }
+    
+    .stats-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(10px);
+      border-radius: 10px;
+      padding: 15px 20px;
+      margin-bottom: 30px;
+      color: white;
+      font-size: 0.9rem;
+    }
+    
+    .stats-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .stats-icon {
+      font-size: 1.2rem;
+    }
+    
+    @media (max-width: 768px) {
+      .gallery {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+      
+      h1 {
+        font-size: 2rem;
+      }
+      
+      .image-card {
+        border-radius: 10px;
+      }
+      
+      .stats-bar {
+        flex-direction: column;
+        gap: 10px;
+        align-items: flex-start;
+      }
+    }
+    
+    /* Modal for full-size image viewing */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.9);
+      animation: fadeIn 0.3s ease;
+    }
+    
+    .modal-content {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      max-width: 90%;
+      max-height: 90%;
+      border-radius: 10px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    }
+    
+    .modal-caption {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(0,0,0,0.7);
+      color: white;
+      padding: 15px;
+      text-align: center;
+      border-bottom-left-radius: 10px;
+      border-bottom-right-radius: 10px;
+    }
+    
+    .close {
+      position: absolute;
+      top: 15px;
+      right: 35px;
+      color: white;
+      font-size: 40px;
+      font-weight: bold;
+      cursor: pointer;
+      z-index: 1001;
+    }
+    
+    .close:hover {
+      opacity: 0.7;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    
+    footer {
+      text-align: center;
+      color: rgba(255, 255, 255, 0.6);
+      margin-top: 50px;
+      padding: 20px;
+      font-size: 0.9rem;
+    }
+
+    #sentinel {
+      height: 40px;
+    }
+
+    .loading-more {
+      text-align: center;
+      color: white;
+      font-size: 1rem;
+      padding: 20px;
+      opacity: 0.8;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1></h1>
+      <p class="subtitle"></p>
+    </header>
+    
+    <div class="stats-bar" id="statsBar">
+      <div class="stats-item">
+        <span class="stats-icon">📊</span>
+        <span>Sheet: <strong>Dice</strong></span>
+      </div>
+      <div class="stats-item">
+        <span class="stats-icon">🖼️</span>
+        <span>Total Entries: <strong id="totalImages">0</strong></span>
+      </div>
+      <div class="stats-item">
+        <span class="stats-icon">📄</span>
+        <span>Showing: <strong id="shownCount">0</strong></span>
+      </div>
+    </div>
+    
+    <div class="loading" id="loading">Loading images...</div>
+    <div class="gallery" id="gallery"></div>
+    <div id="sentinel"></div>
+    <div class="loading-more" id="loadingMore" style="display:none;">Loading more...</div>
+    
+    <!-- Modal for full-size image viewing -->
+    <div id="imageModal" class="modal">
+      <span class="close" onclick="closeModal()">&times;</span>
+      <img class="modal-content" id="modalImage">
+      <div class="modal-caption" id="modalCaption"></div>
+    </div>
+    
+  </div>
+
+  <script>
+    const spreadsheetId = "1ok8Y84BpGPPjKwpSdrGOrouVpa28uAEt3vrD2CsUS3U";
+    const apiKey = "AIzaSyBtbRpFkhhR9UevTjmb2CJ1SR65Yam4tf4";
+    const range = "Dice!A1:K0000";
+
+    const COL_DATE = 0;
+    const COL_TITLE = 1;
+    const COL_IMG1 = 2;
+    const COL_IMG2 = 3;
+    const COL_IMG3 = 4;
+    const COL_IMG4 = 5;
+    const COL_IMG5 = 6;
+    const COL_LINK1 = 7;
+    const COL_LINK2 = 8;
+    const COL_LINK3 = 9;
+    const COL_LINK4 = 10;
+
+    // Infinite scroll variables
+    let allEntries = [];
+    let renderedCount = 0;
+    const batchSize = 10; // entries per batch (each entry = one card with up to 2 images)
+    let isLoading = false;
+    let hasMore = true;
+
+    // Modal functions for full-size image viewing
+    function openModal(imageSrc, imageTitle) {
+      const modal = document.getElementById("imageModal");
+      const modalImg = document.getElementById("modalImage");
+      const modalCaption = document.getElementById("modalCaption");
+      modal.style.display = "block";
+      modalImg.src = imageSrc;
+      modalImg.alt = imageTitle;
+      modalCaption.textContent = imageTitle;
+    }
+    
+    function closeModal() {
+      document.getElementById("imageModal").style.display = "none";
+    }
+    
+    window.onclick = function(event) {
+      const modal = document.getElementById("imageModal");
+      if (event.target == modal) {
+        modal.style.display = "none";
+      }
+    }
+
+    // Convert a Google Drive share link (or plain URL) into a direct-image URL
+    function toDirectImageUrl(raw) {
+      if (!raw) return "";
+      const value = raw.trim();
+      if (!value) return "";
+
+      // Match drive.google.com/file/d/{ID}/view or open?id={ID}
+      const fileMatch = value.match(/drive\.google\.com\/file\/d\/([^/?#]+)/i);
+      if (fileMatch) {
+        return `https://lh3.googleusercontent.com/d/${fileMatch[1]}=w1000`;
+      }
+      const openMatch = value.match(/drive\.google\.com\/open\?id=([^&]+)/i);
+      if (openMatch) {
+        return `https://lh3.googleusercontent.com/d/${openMatch[1]}=w1000`;
+      }
+      const ucMatch = value.match(/drive\.google\.com\/uc\?(?:[^#]*&)?id=([^&]+)/i);
+      if (ucMatch) {
+        return `https://lh3.googleusercontent.com/d/${ucMatch[1]}=w1000`;
+      }
+
+      // Already a direct image URL or other URL
+      return value;
+    }
+
+    // Fetch all rows from the spreadsheet
+    async function fetchAllEntries() {
+      const url = `https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/${range}?key=${apiKey}`;
+      const response = await fetch(url);
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      const data = await response.json();
+      if (data.error) {
+        throw new Error(`API Error: ${data.error.message}`);
+      }
+      const rows = data.values || [];
+      // Skip header row (row 1)
+      const dataRows = rows.slice(1);
+
+      return dataRows.map((row) => {
+        const get = (i) => (row[i] !== undefined ? String(row[i]) : "").trim();
+        return {
+          date: get(COL_DATE),
+          title: get(COL_TITLE),
+          images: [get(COL_IMG1), get(COL_IMG2), get(COL_IMG3), get(COL_IMG4), get(COL_IMG5)].filter(Boolean),
+          links: [get(COL_LINK1), get(COL_LINK2), get(COL_LINK3), get(COL_LINK4)]
+            .map((l, i) => ({ url: l, index: i + 1 }))
+            .filter((l) => l.url)
+        };
+      }).filter((entry) => entry.images.length > 0);
+    }
+
+    // Function to render a single entry card
+    function renderCard(entry) {
+      const card = document.createElement("div");
+      card.className = "image-card";
+
+      const pair = document.createElement("div");
+      pair.className = "image-pair";
+
+      // Show up to the first 2 images side by side
+      const displayImages = entry.images.slice(0, 2);
+
+      if (displayImages.length === 1) {
+        pair.classList.add("single");
+      }
+
+      displayImages.forEach((rawUrl) => {
+        const img = document.createElement("img");
+        img.src = toDirectImageUrl(rawUrl);
+        img.alt = entry.title || "image";
+        img.loading = "lazy";
+
+        img.onerror = function () {
+          this.onerror = function () {
+            this.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjIwMCIgdmlld0JveD0iMCAwIDMwMCAyMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIzMDAiIGhlaWdodD0iMjAwIiBmaWxsPSIjZjNmNGY2Ii8+CjxwYXRoIGQ9Ik0xNTAgNzVMMTI1IDEwMEgxNzVMMTUwIDc1WiIgZmlsbD0iIzlmYTZiNyIvPgo8cmVjdCB4PSIxMDAiIHk9IjEyNSIgd2lkdGg9IjEwMCIgaGVpZ2h0PSIyNSIgZmlsbD0iIzlmYTZiNyIvPgo8L3N2Zz4=';
+            this.style.backgroundColor = '#f8f9fa';
+          };
+        };
+
+        img.onclick = function () {
+          openModal(img.src, entry.title || "image");
+        };
+
+        pair.appendChild(img);
+      });
+
+      const cardContent = document.createElement("div");
+      cardContent.className = "card-content";
+
+      const titleDiv = document.createElement("div");
+      titleDiv.className = "image-title";
+      titleDiv.textContent = entry.title || "(untitled)";
+
+      const subtitle = document.createElement("div");
+      subtitle.className = "image-subtitle";
+      if (entry.links.length > 0) {
+        entry.links.forEach((link) => {
+          const a = document.createElement("a");
+          a.href = link.url;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.textContent = link.index;
+          subtitle.appendChild(a);
+        });
+      }
+
+      cardContent.appendChild(titleDiv);
+      cardContent.appendChild(subtitle);
+      card.appendChild(pair);
+      card.appendChild(cardContent);
+      return card;
+    }
+
+    // Function to render the next batch of entries
+    function renderBatch() {
+      if (isLoading || !hasMore) return;
+      isLoading = true;
+
+      const gallery = document.getElementById("gallery");
+      const loadingMore = document.getElementById("loadingMore");
+
+      const end = Math.min(renderedCount + batchSize, allEntries.length);
+      if (renderedCount >= allEntries.length) {
+        hasMore = false;
+        isLoading = false;
+        loadingMore.style.display = "none";
+        return;
+      }
+
+      loadingMore.style.display = "block";
+
+      // Slight delay so the loading indicator is visible and scroll feels natural
+      setTimeout(() => {
+        const fragment = document.createDocumentFragment();
+        for (let i = renderedCount; i < end; i++) {
+          fragment.appendChild(renderCard(allEntries[i]));
+        }
+        gallery.appendChild(fragment);
+        renderedCount = end;
+
+        document.getElementById("shownCount").textContent = renderedCount;
+
+        if (renderedCount >= allEntries.length) {
+          hasMore = false;
+          loadingMore.style.display = "none";
+        } else {
+          loadingMore.style.display = "none";
+        }
+
+        isLoading = false;
+      }, 150);
+    }
+
+    // Infinite scroll observer
+    function setupInfiniteScroll() {
+      const sentinel = document.getElementById("sentinel");
+      const observer = new IntersectionObserver((entries) => {
+        if (entries[0].isIntersecting) {
+          renderBatch();
+        }
+      }, { rootMargin: "400px" });
+      observer.observe(sentinel);
+    }
+
+    async function loadImages() {
+      const loading = document.getElementById("loading");
+      const gallery = document.getElementById("gallery");
+      
+      try {
+        loading.textContent = "Loading entries from Google Sheets...";
+        
+        const entries = await fetchAllEntries();
+        
+        console.log(`Entries found: ${entries.length}`);
+        
+        if (entries.length === 0) {
+          loading.style.display = 'none';
+          gallery.innerHTML = '<div class="error-message">No entries found. Please check the sheet sharing settings and API key.</div>';
+          return;
+        }
+
+        // Update title with entry count
+        const title = document.querySelector('h1');
+        title.innerHTML = `<small style="font-size:0.6em; opacity:0.8;">(${entries.length} entries)</small>`;
+        
+        document.getElementById("totalImages").textContent = entries.length;
+
+        loading.style.display = 'none';
+        
+        allEntries = entries;
+        renderedCount = 0;
+        hasMore = true;
+
+        // Render first batch
+        renderBatch();
+
+        // Set up infinite scroll
+        setupInfiniteScroll();
+        
+      } catch (err) {
+        console.error("Detailed error:", err);
+        loading.style.display = 'none';
+        
+        if (err.message.includes('referer') || err.message.includes('blocked')) {
+          gallery.innerHTML = `<div class="error-message">API Error: ${err.message}<br><br><strong>Solution:</strong> Visit the <a href="https://console.cloud.google.com/apis/credentials" target="_blank">Google Cloud Console</a><br>1. Click on your API key<br>2. Select "None" for Application restrictions<br>3. Save changes</div>`;
+        } else {
+          gallery.innerHTML = `<div class="error-message">Error: ${err.message}<br>Please check the browser console for details.</div>`;
+        }
+      }
+    }
+
+    // Initialize
+    window.addEventListener('DOMContentLoaded', () => {
+      loadImages();
+    });
+  </script>
+</body>
+</html>
