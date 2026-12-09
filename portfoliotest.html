@@ -82,21 +82,21 @@
       box-shadow: 0 15px 40px rgba(0,0,0,0.15);
     }
 
-        /* container for the single image */
-    .image-pair {
+    /* container for the single thumbnail image */
+    .image-frame {
       display: flex;
       align-items: flex-start;
       justify-content: stretch;
       width: 100%;
-      height: 250px;
+      aspect-ratio: 1 / 1;
       overflow: hidden;
     }
 
-    .image-pair img {
+    .image-frame img {
       min-width: 0;
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: contain;
       object-position: top left;
       transition: transform 0.4s ease;
       background: #f8f9fa00;
@@ -104,7 +104,7 @@
       display: block;
     }
 
-    .image-card:hover .image-pair img {
+    .image-card:hover .image-frame img {
       transform: scale(1.01);
     }
 
@@ -230,6 +230,41 @@
       .image-card {
         border-radius: 10px;
       }
+    
+      .modal-body {
+        gap: 8px;
+      }
+
+      .modal-thumbs {
+        padding: 0;
+        gap: 4px;
+      }
+
+      .modal-thumbs img {
+        max-height: 55px;
+        max-width: 80px;
+      }
+
+      .modal-stage {
+        flex: 1 1 auto;
+        width: 100%;
+        max-height: none;
+        overflow: hidden;
+      }
+
+      .modal-stage-frame {
+        width: 100%;
+        height: 100%;
+        max-width: 100%;
+        max-height: 100%;
+        aspect-ratio: auto;
+      }
+
+      .modal-stage-frame img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
     }
     
     /* Modal for full-size image viewing */
@@ -244,16 +279,98 @@
       background-color: rgba(0,0,0,0.9);
       animation: fadeIn 0.3s ease;
     }
-    
-    .modal-content {
+
+    .modal-body {
       position: absolute;
-      top: 47%;
+      top: 20px;
+      bottom: 70px; /* leaves room for the bottom modal-caption */
       left: 50%;
-      transform: translate(-50%, -50%);
-      max-width: 90%;
-      max-height: 90%;
+      transform: translateX(-50%);
+      width: 90%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 15px;
+      min-height: 0;
+    }
+
+    .modal-stage {
+      flex: 1 1 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .modal-stage-frame {
+      position: relative;
+      display: inline-block;
+      aspect-ratio: 1 / 1;
+      max-width: 100%;
+      max-height: 100%;
+      min-height: 0;
+      line-height: 0;
+    }
+
+    .modal-stage-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
       border-radius: 10px;
       box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+      display: block;
+    }
+
+    .modal-stage-caption {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: linear-gradient(to right, #e2dfdf00,#e2dfdf00, #e2dfdf5d, #e2dfdf,#e2dfdf, #e2dfdf5d, #e2dfdf00,#e2dfdf00);
+      color: #720707;
+      padding: 3px;
+      text-align: center;
+      border-radius: 0 0 10px 10px;
+      line-height: 1;
+    }
+
+    .modal-stage-caption a {
+      color: rgb(114, 7, 7);
+      text-decoration: underline;
+      font-weight: 600;
+    }
+
+    .modal-thumbs {
+      flex: 0 0 auto;
+      width: 100%;
+      max-width: 100%;
+      display: flex;
+      flex-wrap: nowrap;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      overflow: hidden;
+      padding: 0;
+    }
+
+    .modal-thumbs img {
+      flex: 1 1 0;
+      min-width: 0;
+      max-width: 120px;
+      height: auto;
+      max-height: 90px;
+      object-fit: contain;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+      display: block;
+    }
+
+    .modal-thumbs img:hover {
+      transform: scale(1.02);
     }
     
     .modal-caption {
@@ -267,6 +384,37 @@
       text-align: center;
       border-bottom-left-radius: 10px;
       border-bottom-right-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .modal-caption .image-category {
+      margin-left: 0;
+    }
+
+    .modal-caption a {
+      color: #791b1b;
+      text-decoration: none;
+      font-weight: 600;
+      background: rgba(255,255,255,0.3);
+      padding: 2px 8px;
+      border-radius: 4px;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .modal-caption a:hover {
+      background: rgba(136, 0, 0, 0.2);
+      text-decoration: underline;
+    }
+
+    .modal-caption a img {
+      max-height: 20px;
+      width: auto;
+      display: block;
     }
     
     .close {
@@ -338,7 +486,15 @@
     <!-- Modal for full-size image viewing -->
     <div id="imageModal" class="modal">
       <span class="close" onclick="closeModal()">&times;</span>
-      <img class="modal-content" id="modalImage">
+      <div class="modal-body">
+        <div class="modal-stage">
+          <div class="modal-stage-frame">
+            <img id="modalStageImage" alt="">
+            <div class="modal-stage-caption" id="modalStageCaption" style="display:none;"></div>
+          </div>
+        </div>
+        <div class="modal-thumbs" id="modalThumbs"></div>
+      </div>
       <div class="modal-caption" id="modalCaption"></div>
     </div>
     
@@ -347,27 +503,29 @@
   <script>
     const spreadsheetId = "1ok8Y84BpGPPjKwpSdrGOrouVpa28uAEt3vrD2CsUS3U";
     const apiKey = "AIzaSyBtbRpFkhhR9UevTjmb2CJ1SR65Yam4tf4";
-    const range = "Dice!A1:S1000";
+    const range = "Dice!A1:U1000";
 
     const COL_DATE = 0;
     const COL_CATEGORY = 1;
     const COL_TITLE = 2;
     const COL_REF = 3;
-    const COL_IMG1 = 4;
-    const COL_IMG2 = 5;
-    const COL_IMG3 = 6;
-    const COL_IMG4 = 7;
-    const COL_IMG5 = 8;
-    const COL_VID1 = 9;
-    const COL_VID2 = 10;
-    const COL_VID3 = 11;
-    const COL_VID4 = 12;
-    const COL_VID5 = 13;
-    const COL_KOFI = 14;
-    const COL_INSTAGRAM = 15;
-    const COL_BSKY = 16;
-    const COL_TUMBLR = 17;
-    const COL_ARTFIGHT = 18;
+    const COL_SRCTITLE = 4;
+    const COL_SRC = 5;
+    const COL_IMG1 = 6;
+    const COL_IMG2 = 7;
+    const COL_IMG3 = 8;
+    const COL_IMG4 = 9;
+    const COL_IMG5 = 10;
+    const COL_VID1 = 11;
+    const COL_VID2 = 12;
+    const COL_VID3 = 13;
+    const COL_VID4 = 14;
+    const COL_VID5 = 15;
+    const COL_KOFI = 16;
+    const COL_INSTAGRAM = 17;
+    const COL_BSKY = 18;
+    const COL_TUMBLR = 19;
+    const COL_ARTFIGHT = 20;
 
     // Link icon columns (row 2 holds icon URLs, rows 3+ hold link URLs)
     const LINK_COLUMNS = [
@@ -386,14 +544,102 @@
     let hasMore = true;
 
     // Modal functions for full-size image viewing
-    function openModal(imageSrc, imageTitle) {
+    function buildLinkIcons(links) {
+      const container = document.createElement("span");
+      container.style.display = "inline-flex";
+      container.style.gap = "8px";
+      container.style.alignItems = "center";
+      links.forEach((link) => {
+        const a = document.createElement("a");
+        a.href = link.url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        const iconImg = document.createElement("img");
+        iconImg.src = link.icon;
+        iconImg.alt = "link";
+        a.appendChild(iconImg);
+        container.appendChild(a);
+      });
+      return container;
+    }
+
+    function openModal(entry, startImage, startIsRef) {
       const modal = document.getElementById("imageModal");
-      const modalImg = document.getElementById("modalImage");
-      const modalCaption = document.getElementById("modalCaption");
+      const stageImg = document.getElementById("modalStageImage");
+      const stageCaption = document.getElementById("modalStageCaption");
+      const thumbs = document.getElementById("modalThumbs");
+      const caption = document.getElementById("modalCaption");
+
+      // Build the pool of thumbnail images (all images + ref if present, excluding the currently shown one)
+      const allThumbs = [];
+      if (entry.ref) allThumbs.push({ url: toDirectImageUrl(entry.ref), isRef: true, raw: entry.ref });
+      entry.images.forEach((url) => allThumbs.push({ url: toDirectImageUrl(url), isRef: false, raw: url }));
+
+      // Track the current stage item
+      let currentItem = { url: toDirectImageUrl(startImage), isRef: !!startIsRef };
+
+      function renderStage() {
+        stageImg.src = currentItem.url;
+        stageImg.alt = entry.title || "image";
+        if (currentItem.isRef && (entry.srcTitle || entry.src)) {
+          stageCaption.style.display = "block";
+          stageCaption.innerHTML = "";
+          if (entry.src) {
+            const a = document.createElement("a");
+            a.href = entry.src;
+            a.target = "_blank";
+            a.rel = "noopener noreferrer";
+            a.textContent = entry.srcTitle || entry.src;
+            stageCaption.appendChild(a);
+          } else {
+            stageCaption.textContent = entry.srcTitle;
+          }
+        } else {
+          stageCaption.style.display = "none";
+          stageCaption.innerHTML = "";
+        }
+      }
+
+      function renderThumbs() {
+        thumbs.innerHTML = "";
+        allThumbs.forEach((item) => {
+          if (item.url === currentItem.url) return; // skip current
+          const img = document.createElement("img");
+          img.src = item.url;
+          img.alt = entry.title || "thumb";
+          img.loading = "lazy";
+          img.onclick = function () {
+            currentItem = { url: item.url, isRef: item.isRef };
+            renderStage();
+            renderThumbs();
+          };
+          thumbs.appendChild(img);
+        });
+      }
+
+      // Build modal caption: title, category, link icons
+      caption.innerHTML = "";
+      const titleSpan = document.createElement("span");
+      titleSpan.style.fontWeight = "600";
+      titleSpan.style.fontSize = "1.1rem";
+      titleSpan.textContent = entry.title || "(untitled)";
+      caption.appendChild(titleSpan);
+
+      if (entry.category) {
+        const cat = document.createElement("span");
+        cat.className = "image-category";
+        cat.textContent = entry.category;
+        caption.appendChild(cat);
+      }
+
+      if (entry.links.length > 0) {
+        caption.appendChild(buildLinkIcons(entry.links));
+      }
+
+      renderStage();
+      renderThumbs();
+
       modal.style.display = "block";
-      modalImg.src = imageSrc;
-      modalImg.alt = imageTitle;
-      modalCaption.textContent = imageTitle;
     }
     
     function closeModal() {
@@ -474,6 +720,8 @@
           category: get(COL_CATEGORY),
           title: get(COL_TITLE),
           ref: get(COL_REF),
+          srcTitle: get(COL_SRCTITLE),
+          src: get(COL_SRC),
           images,
           links
         };
@@ -485,8 +733,8 @@
       const card = document.createElement("div");
       card.className = "image-card";
 
-      const pair = document.createElement("div");
-      pair.className = "image-pair";
+      const frame = document.createElement("div");
+      frame.className = "image-frame";
 
       // Only the first image (img1)
       const img = document.createElement("img");
@@ -502,10 +750,10 @@
       };
 
       img.onclick = function () {
-        openModal(img.src, entry.title || "image");
+        openModal(entry, entry.images[0], false);
       };
 
-      pair.appendChild(img);
+      frame.appendChild(img);
 
       const cardContent = document.createElement("div");
       cardContent.className = "card-content";
@@ -542,7 +790,7 @@
 
       cardContent.appendChild(titleDiv);
       cardContent.appendChild(subtitle);
-      card.appendChild(pair);
+      card.appendChild(frame);
       card.appendChild(cardContent);
       return card;
     }
