@@ -2,6 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Averia+Sans+Libre:ital,wght@0,300;0,400;0,700;1,300;1,400;1,700&display=swap" rel="stylesheet">
   <title></title>
   <style>
     * {
@@ -11,8 +14,9 @@
     }
     
     body {
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      background: linear-gradient(135deg, #1a2a6c, #2a3a7c, #3a4a8c);
+      font-family: "Averia Sans Libre", sans-serif;
+      background: url(https://i.gyazo.com/ef790d3d60e72126c7f712e27d4625eb.png);
+      background-attachment: fixed;
       min-height: 100vh;
       padding: 20px;
     }
@@ -26,14 +30,14 @@
       text-align: center;
       margin-bottom: 40px;
       padding: 20px;
-      background: rgba(255, 255, 255, 0.05);
+      background: #F7F7F7;
       border-radius: 15px;
       backdrop-filter: blur(10px);
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      border: 1px solid rgb(184, 0, 0);
     }
     
     h1 {
-      color: white;
+      color: #970000;
       font-size: 2.8rem;
       margin-bottom: 10px;
       text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
@@ -42,106 +46,132 @@
     }
     
     .subtitle {
-      color: rgba(255, 255, 255, 0.8);
+      color: rgba(95, 0, 0, 0.8);
       font-size: 1.1rem;
       max-width: 600px;
       margin: 0 auto;
       line-height: 1.6;
     }
+
+    header h2 {
+      color: #970000;
+      font-size: 1.5rem;
+      margin-top: 5px;
+      letter-spacing: 1px;
+    }
     
     .gallery {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 25px;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 30px;
     }
     
     .image-card {
-      background: rgba(236, 218, 218, 0);
+      background: rgba(255, 255, 255, 0.514);
       border-radius: 12px;
       overflow: hidden;
-      box-shadow: 0 8px 32px rgba(0, 0, 0, 0);
+      box-shadow: 0 1px 8px rgba(29, 0, 0, 0.185);
       transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
       position: relative;
     }
     
     .image-card:hover {
-      transform: translateY(-8px);
+      transform: none;
       box-shadow: 0 15px 40px rgba(0,0,0,0.15);
     }
 
-    /* container for the paired images */
+        /* container for the single image */
     .image-pair {
       display: flex;
-      gap: 10px;
+      align-items: flex-start;
+      justify-content: stretch;
       width: 100%;
       height: 250px;
-    }
-
-    .image-pair.single {
-      justify-content: center;
+      overflow: hidden;
     }
 
     .image-pair img {
-      flex: 1 1 0;
       min-width: 0;
+      width: 100%;
       height: 100%;
-      object-fit: contain;
+      object-fit: cover;
+      object-position: top left;
       transition: transform 0.4s ease;
       background: #f8f9fa00;
       cursor: pointer;
-    }
-
-    .image-pair.single img {
-      flex: 0 1 auto;
-      max-width: 100%;
+      display: block;
     }
 
     .image-card:hover .image-pair img {
-      transform: scale(1.05);
+      transform: scale(1.01);
     }
-    
+
     .card-content {
       padding: 20px;
     }
+
     
     .image-title {
       font-size: 1.1rem;
       font-weight: 600;
-      color: #e7e5e5;
-      margin-bottom: 8px;
+      color: #741515;
       line-height: 1.4;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      text-align: left;
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .image-category {
+     color: #791b1b;
+     font-size: 0.85rem;
+     text-decoration: none;
+     border-radius: 4px;
+     background: rgba(136, 0, 0, 0.2);
+     padding: 2px 8px;
+     white-space: nowrap;
+     text-align: right;
+     margin-left: auto;
     }
     
     .image-subtitle {
-      color: #cfcdcd;
+      color: #581919;
       font-size: 0.85rem;
       opacity: 0.8;
       display: flex;
       gap: 10px;
       flex-wrap: wrap;
+      align-items: center;
     }
 
     .image-subtitle a {
-      color: #8ab4f8;
+      color: #791b1b;
       text-decoration: none;
       font-weight: 600;
       background: rgba(255,255,255,0.08);
       padding: 2px 8px;
       border-radius: 4px;
       transition: background 0.2s ease;
+      display: inline-flex;
+      align-items: center;
     }
 
     .image-subtitle a:hover {
-      background: rgba(255,255,255,0.2);
+      background: rgba(136, 0, 0, 0.2);
       text-decoration: underline;
+    }
+
+    .image-subtitle a img {
+      max-height: 20px;
+      width: auto;
+      display: block;
     }
     
     .loading {
       text-align: center;
-      color: white;
+      color: #6d3838;
       font-size: 1.2rem;
       margin: 50px 0;
     }
@@ -151,10 +181,10 @@
       display: inline-block;
       width: 20px;
       height: 20px;
-      border: 3px solid rgba(255,255,255,0.3);
+      border: 3px solid rgba(184, 0, 0, 0.3); 
       border-radius: 50%;
-      border-top-color: white;
-      animation: spin 1s ease-in-out infinite;
+      border-top-color: rgb(124, 6, 6);
+      animation: spin 1s ease-in-out infinite; 
       margin-left: 10px;
     }
     
@@ -164,7 +194,7 @@
     
     .error-message {
       background: rgba(255,255,255,0.95);
-      color: #e74c3c;
+      color: #9b1414;
       padding: 20px;
       border-radius: 15px;
       text-align: center;
@@ -173,32 +203,21 @@
       box-shadow: 0 8px 32px rgba(0,0,0,0.1);
     }
     
-    .stats-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: rgba(255, 255, 255, 0.08);
-      backdrop-filter: blur(10px);
-      border-radius: 10px;
-      padding: 15px 20px;
-      margin-bottom: 30px;
-      color: white;
-      font-size: 0.9rem;
+    @media (max-width: 1200px) {
+      .gallery {
+        grid-template-columns: repeat(4, 1fr);
+      }
     }
-    
-    .stats-item {
-      display: flex;
-      align-items: center;
-      gap: 8px;
+
+    @media (max-width: 950px) {
+      .gallery {
+        grid-template-columns: repeat(3, 1fr);
+      }
     }
-    
-    .stats-icon {
-      font-size: 1.2rem;
-    }
-    
+
     @media (max-width: 768px) {
       .gallery {
-        grid-template-columns: 1fr;
+        grid-template-columns: repeat(2, 1fr);
         gap: 20px;
       }
       
@@ -208,12 +227,6 @@
       
       .image-card {
         border-radius: 10px;
-      }
-      
-      .stats-bar {
-        flex-direction: column;
-        gap: 10px;
-        align-items: flex-start;
       }
     }
     
@@ -246,8 +259,8 @@
       bottom: 0;
       left: 0;
       right: 0;
-      background: rgba(0,0,0,0.7);
-      color: white;
+      background: rgb(226, 223, 223);
+      color: rgb(114, 7, 7);
       padding: 15px;
       text-align: center;
       border-bottom-left-radius: 10px;
@@ -288,7 +301,7 @@
 
     .loading-more {
       text-align: center;
-      color: white;
+      color: #6d3838;
       font-size: 1rem;
       padding: 20px;
       opacity: 0.8;
@@ -298,25 +311,23 @@
 <body>
   <div class="container">
     <header>
-      <h1></h1>
-      <p class="subtitle"></p>
+      <div class="subtitle" align="center" style="width:345px;">
+        <a href="https://daarka.com"><img src="https://i.gyazo.com/f52fa0c41d0007c0d9d3b6f4f87806d9.png" style="float: left;" title="Daarka.com"></a>
+        <a href="https://daarka.com"><img src="https://i.gyazo.com/06e289ab451fcd685793156c447ea57c.png" title="Daarka.com">
+        <br>
+        <img src="https://i.gyazo.com/f3452007fcf5aa7cbdb39dc3bc6feb22.png"></a>
+        <br>
+        <a href="https://discord.gg/gWJgUxx"><img src="https://i.gyazo.com/03c739f2ece09bddd7ae9b232f423611.png" title="Discord"></a>
+        <a href="https://ko-fi.com/daarka"><img src="https://i.gyazo.com/1ed6d5b33a516192ac277081407bfabb.png" title="Shop"></a>
+        <a href="https://instagram.com/daarkaarts"><img src="https://i.gyazo.com/ff344dcc10c974034909ec32dc0e6fc7.png" title="Instagram"></a>
+        <a href="https://bsky.app/profile/daarka.com"><img src="https://i.gyazo.com/d7594a1c4b9a222a334932bd921e0fbf.png" title="Bluesky"></a>
+        <a href="https://daarka.tumblr.com"><img src="https://i.gyazo.com/647e6f0077d30a9b3a615720f58fdd4f.png" title="Tumblr"></a>
+        <br>
+        <img src="https://i.gyazo.com/c2e1156a7b127ceec6599322bd207f2c.png">
+        <br><h2>Dice Portfolio</h2>
+      </div>
     </header>
-    
-    <div class="stats-bar" id="statsBar">
-      <div class="stats-item">
-        <span class="stats-icon">📊</span>
-        <span>Sheet: <strong>Dice</strong></span>
-      </div>
-      <div class="stats-item">
-        <span class="stats-icon">🖼️</span>
-        <span>Total Entries: <strong id="totalImages">0</strong></span>
-      </div>
-      <div class="stats-item">
-        <span class="stats-icon">📄</span>
-        <span>Showing: <strong id="shownCount">0</strong></span>
-      </div>
-    </div>
-    
+
     <div class="loading" id="loading">Loading images...</div>
     <div class="gallery" id="gallery"></div>
     <div id="sentinel"></div>
@@ -334,24 +345,41 @@
   <script>
     const spreadsheetId = "1ok8Y84BpGPPjKwpSdrGOrouVpa28uAEt3vrD2CsUS3U";
     const apiKey = "AIzaSyBtbRpFkhhR9UevTjmb2CJ1SR65Yam4tf4";
-    const range = "Dice!A1:K1000";
+    const range = "Dice!A1:S1000";
 
     const COL_DATE = 0;
-    const COL_TITLE = 1;
-    const COL_IMG1 = 2;
-    const COL_IMG2 = 3;
-    const COL_IMG3 = 4;
-    const COL_IMG4 = 5;
-    const COL_IMG5 = 6;
-    const COL_LINK1 = 7;
-    const COL_LINK2 = 8;
-    const COL_LINK3 = 9;
-    const COL_LINK4 = 10;
+    const COL_CATEGORY = 1;
+    const COL_TITLE = 2;
+    const COL_REF = 3;
+    const COL_IMG1 = 4;
+    const COL_IMG2 = 5;
+    const COL_IMG3 = 6;
+    const COL_IMG4 = 7;
+    const COL_IMG5 = 8;
+    const COL_VID1 = 9;
+    const COL_VID2 = 10;
+    const COL_VID3 = 11;
+    const COL_VID4 = 12;
+    const COL_VID5 = 13;
+    const COL_KOFI = 14;
+    const COL_INSTAGRAM = 15;
+    const COL_BSKY = 16;
+    const COL_TUMBLR = 17;
+    const COL_ARTFIGHT = 18;
+
+    // Link icon columns (row 2 holds icon URLs, rows 3+ hold link URLs)
+    const LINK_COLUMNS = [
+      { col: COL_KOFI, iconIndex: 0 },
+      { col: COL_INSTAGRAM, iconIndex: 1 },
+      { col: COL_BSKY, iconIndex: 2 },
+      { col: COL_TUMBLR, iconIndex: 3 },
+      { col: COL_ARTFIGHT, iconIndex: 4 }
+    ];
 
     // Infinite scroll variables
     let allEntries = [];
     let renderedCount = 0;
-    const batchSize = 10; // entries per batch (each entry = one card with up to 2 images)
+    const batchSize = 10;
     let isLoading = false;
     let hasMore = true;
 
@@ -416,18 +444,36 @@
         throw new Error(`API Error: ${data.error.message}`);
       }
       const rows = data.values || [];
-      // Skip header row (row 1)
-      const dataRows = rows.slice(1);
+      // Row 1 = header, Row 2 = icon URLs, Rows 3+ = data
+      const iconRow = rows[1] || [];
+      const dataRows = rows.slice(2);
+
+      const iconUrls = LINK_COLUMNS.map(({ col }) => {
+        const v = iconRow[col];
+        return v !== undefined ? String(v).trim() : "";
+      });
 
       return dataRows.map((row) => {
         const get = (i) => (row[i] !== undefined ? String(row[i]) : "").trim();
+
+        const images = [
+          get(COL_IMG1), get(COL_IMG2), get(COL_IMG3), get(COL_IMG4), get(COL_IMG5)
+        ].filter(Boolean);
+
+        const links = LINK_COLUMNS.map(({ col, iconIndex }) => {
+          const url = get(col);
+          const icon = iconUrls[iconIndex];
+          if (!url || !icon) return null;
+          return { url, icon };
+        }).filter(Boolean);
+
         return {
           date: get(COL_DATE),
+          category: get(COL_CATEGORY),
           title: get(COL_TITLE),
-          images: [get(COL_IMG1), get(COL_IMG2), get(COL_IMG3), get(COL_IMG4), get(COL_IMG5)].filter(Boolean),
-          links: [get(COL_LINK1), get(COL_LINK2), get(COL_LINK3), get(COL_LINK4)]
-            .map((l, i) => ({ url: l, index: i + 1 }))
-            .filter((l) => l.url)
+          ref: get(COL_REF),
+          images,
+          links
         };
       }).filter((entry) => entry.images.length > 0);
     }
@@ -440,31 +486,24 @@
       const pair = document.createElement("div");
       pair.className = "image-pair";
 
-      const displayImages = entry.images.slice(0, 2);
+      // Only the first image (img1)
+      const img = document.createElement("img");
+      img.src = toDirectImageUrl(entry.images[0]);
+      img.alt = entry.title || "image";
+      img.loading = "lazy";
 
-      if (displayImages.length === 1) {
-        pair.classList.add("single");
-      }
-
-      displayImages.forEach((rawUrl) => {
-        const img = document.createElement("img");
-        img.src = toDirectImageUrl(rawUrl);
-        img.alt = entry.title || "image";
-        img.loading = "lazy";
-
-        img.onerror = function () {
-          this.onerror = function () {
-            this.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjIwMCIgdmlld0JveD0iMCAwIDMwMCAyMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIzMDAiIGhlaWdodD0iMjAwIiBmaWxsPSIjZjNmNGY2Ii8+CjxwYXRoIGQ9Ik0xNTAgNzVMMTI1IDEwMEgxNzVMMTUwIDc1WiIgZmlsbD0iIzlmYTZiNyIvPgo8cmVjdCB4PSIxMDAiIHk9IjEyNSIgd2lkdGg9IjEwMCIgaGVpZ2h0PSIyNSIgZmlsbD0iIzlmYTZiNyIvPgo8L3N2Zz4=';
-            this.style.backgroundColor = '#f8f9fa';
-          };
+      img.onerror = function () {
+        this.onerror = function () {
+          this.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjIwMCIgdmlld0JveD0iMCAwIDMwMCAyMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIzMDAiIGhlaWdodD0iMjAwIiBmaWxsPSIjZjNmNGY2Ii8+CjxwYXRoIGQ9Ik0xNTAgNzVMMTI1IDEwMEgxNzVMMTUwIDc1WiIgZmlsbD0iIzlmYTZiNyIvPgo8cmVjdCB4PSIxMDAiIHk9IjEyNSIgd2lkdGg9IjEwMCIgaGVpZ2h0PSIyNSIgZmlsbD0iIzlmYTZiNyIvPgo8L3N2Zz4=';
+          this.style.backgroundColor = '#f8f9fa';
         };
+      };
 
-        img.onclick = function () {
-          openModal(img.src, entry.title || "image");
-        };
+      img.onclick = function () {
+        openModal(img.src, entry.title || "image");
+      };
 
-        pair.appendChild(img);
-      });
+      pair.appendChild(img);
 
       const cardContent = document.createElement("div");
       cardContent.className = "card-content";
@@ -475,15 +514,28 @@
 
       const subtitle = document.createElement("div");
       subtitle.className = "image-subtitle";
+
       if (entry.links.length > 0) {
         entry.links.forEach((link) => {
           const a = document.createElement("a");
           a.href = link.url;
           a.target = "_blank";
           a.rel = "noopener noreferrer";
-          a.textContent = link.index;
+
+          const iconImg = document.createElement("img");
+          iconImg.src = link.icon;
+          iconImg.alt = "link";
+          a.appendChild(iconImg);
+
           subtitle.appendChild(a);
         });
+      }
+
+      if (entry.category) {
+        const categoryDiv = document.createElement("div");
+        categoryDiv.className = "image-category";
+        categoryDiv.textContent = entry.category;
+        subtitle.appendChild(categoryDiv);
       }
 
       cardContent.appendChild(titleDiv);
@@ -518,8 +570,6 @@
         }
         gallery.appendChild(fragment);
         renderedCount = end;
-
-        document.getElementById("shownCount").textContent = renderedCount;
 
         if (renderedCount >= allEntries.length) {
           hasMore = false;
@@ -556,11 +606,6 @@
           gallery.innerHTML = '<div class="error-message">No entries found. Please check the sheet sharing settings and API key.</div>';
           return;
         }
-
-        const title = document.querySelector('h1');
-        title.innerHTML = `<small style="font-size:0.6em; opacity:0.8;">(${entries.length} entries)</small>`;
-        
-        document.getElementById("totalImages").textContent = entries.length;
 
         loading.style.display = 'none';
         
